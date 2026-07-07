@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
       if (!canViewMetric(user, m)) return fail(`您没有指标「${m.name}」的查看权限，请先在指标详情页申请`, 403);
     }
 
-    const result = queryMetrics(body);
+    const result = await queryMetrics(body);
     // 非管理角色不返回 SQL
     if (user.role === 'analyst') delete result.sql;
     return ok(result);

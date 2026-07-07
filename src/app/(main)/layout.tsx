@@ -62,9 +62,19 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
               { key: '/manage/metrics', icon: <BarChartOutlined />, label: '指标管理' },
               { key: '/manage/catalog', icon: <ApartmentOutlined />, label: '指标目录' },
               { key: '/manage/dimensions', icon: <TagsOutlined />, label: '维度管理' },
-              { key: '/manage/qualifiers', icon: <FilterOutlined />, label: '业务限定' },
-              { key: '/manage/models', icon: <TableOutlined />, label: '数据模型' },
+              { key: '/manage/windows', icon: <FilterOutlined />, label: '时间窗口' },
+              { key: '/manage/models', icon: <TableOutlined />, label: '来源表管理' },
               { key: '/manage/datasources', icon: <DatabaseOutlined />, label: '数据源' },
+            ],
+          },
+          {
+            key: 'data',
+            icon: <TableOutlined />,
+            label: '数据加工',
+            children: [
+              { key: '/instances', icon: <BarChartOutlined />, label: '指标实例' },
+              { key: '/datasets', icon: <DatabaseOutlined />, label: '主题数据集' },
+              { key: '/push', icon: <ApiOutlined />, label: '企微推送' },
             ],
           },
         ]
@@ -97,7 +107,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
           theme="dark"
           mode="inline"
           selectedKeys={[pathname]}
-          defaultOpenKeys={['dev', 'gov']}
+          defaultOpenKeys={['dev', 'data', 'gov']}
           items={items}
           onClick={({ key }) => {
             if (key.startsWith('/')) router.push(key);

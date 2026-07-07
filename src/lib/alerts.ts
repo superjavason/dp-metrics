@@ -15,7 +15,7 @@ export function conditionLabel(c: string): string {
 }
 
 // 运行所有启用规则，返回本次新产生的预警数
-export function runAlertCheck(): { checked: number; triggered: number } {
+export async function runAlertCheck(): Promise<{ checked: number; triggered: number }> {
   const db = getDb();
   const rules = db.prepare('SELECT * FROM alert_rules WHERE enabled = 1').all() as AlertRule[];
   let triggered = 0;
@@ -29,7 +29,7 @@ export function runAlertCheck(): { checked: number; triggered: number } {
     if (!metric || metric.status !== 'published') continue;
     let snap;
     try {
-      snap = metricSnapshot(metric.code);
+      snap = await metricSnapshot(metric.code);
     } catch {
       continue;
     }

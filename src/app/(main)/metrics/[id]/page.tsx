@@ -21,9 +21,20 @@ import { useParams, useRouter } from 'next/navigation';
 import EChart from '@/components/EChart';
 import LineageGraph from '@/components/LineageGraph';
 import { api, fmtNum, rateText } from '@/lib/client';
-import { PERIOD_LABELS, STATUS_LABELS, TYPE_LABELS } from '@/lib/types';
+import { STATUS_LABELS, TYPE_LABELS, SEMANTIC_LABELS, FILTER_OP_LABELS } from '@/lib/types';
 
 const TYPE_COLORS: Record<string, string> = { atomic: 'blue', derived: 'green', composite: 'purple' };
+
+// 过滤条件树 → 可读文本
+function filterTreeText(node: any): string {
+  if (!node) return '无';
+  if (node.logic) {
+    const parts = (node.children || []).map(filterTreeText);
+    return parts.length ? `(${parts.join(node.logic === 'AND' ? ' 且 ' : ' 或 ')})` : '无';
+  }
+  const op = FILTER_OP_LABELS[node.operator as keyof typeof FILTER_OP_LABELS] || node.operator;
+  return `${node.field} ${op}${node.value !== undefined && node.value !== '' ? ` ${node.value}` : ''}`;
+}
 
 export default function MetricDetailPage() {
   const params = useParams();
@@ -253,23 +264,32 @@ export default function MetricDetailPage() {
                   )}
                   {detail.type === 'derived' && (
                     <>
-                      <Descriptions.Item label="基础原子指标">{detail.parent_name}（{detail.parent_code}）</Descriptions.Item>
-                      <Descriptions.Item label="统计周期">{PERIOD_LABELS[detail.time_period as keyof typeof PERIOD_LABELS]}</Descriptions.Item>
-                      <Descriptions.Item label="业务限定" span={2}>
-                        {detail.qualifiers?.length
-                          ? detail.qualifiers.map((q: any) => (
-                              <Tag key={q.id}>
-                                {q.name}（{q.field} {q.operator} {q.value}）
-                              </Tag>
-                            ))
-                          : '无'}
+                      <Descriptions.Item label="基础指标">
+                        {detail.parent_name}（{detail.parent_code}）{detail.parent_type === 'derived' && <Tag color="green">链式派生</Tag>}
+                      </Descriptions.Item>
+                      <Descriptions.Item label="时间窗口">{detail.window_name}</Descriptions.Item>
+                      <Descriptions.Item label="过滤条件" span={2}>
+                        <Typography.Text code>{filterTreeText(detail.filter_tree)}</Typography.Text>
                       </Descriptions.Item>
                     </>
                   )}
                   {detail.type === 'composite' && (
-                    <Descriptions.Item label="计算公式" span={2}>
-                      <Typography.Text code>{detail.formula}</Typography.Text>
+                    <>
+                      <Descriptions.Item label="计算公式">
+                        <Typography.Text code>{detail.formula}</Typography.Text>
+                      </Descriptions.Item>
+                      <Descriptions.Item label="时间窗口">{detail.window_name}</Descriptions.Item>
+                    </>
+                  )}
+                  <Descriptions.Item label="语义类型">
+                    {SEMANTIC_LABELS[detail.semantic_type as keyof typeof SEMANTIC_LABELS] || detail.semantic_type}
+                  </Descriptions.Item>
+                  {detail.manual_adjusted ? (
+                    <Descriptions.Item label="查询逻辑">
+                      <Tag color="orange">已手动调整</Tag>
                     </Descriptions.Item>
+                  ) : (
+                    <Descriptions.Item label="查询逻辑">自动生成</Descriptions.Item>
                   )}
                   <Descriptions.Item label="业务口径说明" span={2}>
                     {detail.description || '-'}

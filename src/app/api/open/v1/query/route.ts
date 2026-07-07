@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
       if (m.status !== 'published') return fail(`指标未发布：${code}`);
       if (m.visibility !== 'public') return fail(`指标为受限指标，开放 API 不可访问：${code}`, 403);
     }
-    const result = queryMetrics(body);
+    const result = await queryMetrics(body);
     delete result.sql;
     return ok(result);
   });

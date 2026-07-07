@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
         continue;
       }
       try {
-        data[code] = metricSnapshot(code);
+        data[code] = await metricSnapshot(code);
       } catch (e) {
         data[code] = { error: (e as Error).message };
       }

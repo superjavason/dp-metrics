@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const result = queryMetrics(parsed.query);
+    const result = await queryMetrics(parsed.query);
     delete result.sql;
     const m = parsed.metric;
     let answer: string;

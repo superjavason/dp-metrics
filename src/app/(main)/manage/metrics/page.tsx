@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Button, Input, Popconfirm, Select, Space, Table, Tag, Typography, message } from 'antd';
+import { Button, Drawer, Input, Popconfirm, Select, Space, Table, Tag, Typography, message } from 'antd';
 import { PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import { useRouter } from 'next/navigation';
 import MetricFormModal from '@/components/MetricFormModal';
@@ -20,7 +20,17 @@ export default function ManageMetricsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<any | null>(null);
   const [me, setMe] = useState<any>(null);
+  const [sqlPreview, setSqlPreview] = useState<any>(null);
   const router = useRouter();
+
+  const previewSql = async (r: any) => {
+    try {
+      const res = await api<any>(`/api/metrics/${r.id}/preview`);
+      setSqlPreview({ name: r.name, ...res });
+    } catch (e) {
+      message.error((e as Error).message);
+    }
+  };
 
   const load = useCallback(() => {
     setLoading(true);
@@ -147,6 +157,7 @@ export default function ManageMetricsPage() {
                 >
                   编辑
                 </a>
+                <a onClick={() => previewSql(r)}>预览SQL</a>
                 {(r.status === 'draft' || r.status === 'offline') && <a onClick={() => submit(r)}>提交发布</a>}
                 {me?.role === 'admin' && r.status === 'published' && (
                   <Popconfirm title="确认下线该指标？" onConfirm={() => setMetricStatus(r, 'offline')}>
@@ -171,6 +182,23 @@ export default function ManageMetricsPage() {
           if (refreshed) load();
         }}
       />
+      <Drawer title={`计算逻辑预览：${sqlPreview?.name || ''}`} open={!!sqlPreview} onClose={() => setSqlPreview(null)} width={760}>
+        {sqlPreview && (
+          <>
+            {sqlPreview.manual_adjusted ? (
+              <>
+                <Tag color="orange" style={{ marginBottom: 8 }}>已手动调整（自动生成不再覆盖）</Tag>
+                <pre style={{ background: '#fffbe6', padding: 12, borderRadius: 8, whiteSpace: 'pre-wrap' }}>{sqlPreview.custom_sql}</pre>
+              </>
+            ) : (
+              <Typography.Paragraph type="secondary">根据指标配置自动生成的查询逻辑（参数化绑定，仅允许查询）：</Typography.Paragraph>
+            )}
+            <pre style={{ background: '#f6f8fa', padding: 12, borderRadius: 8, whiteSpace: 'pre-wrap' }}>{(sqlPreview.sql || []).join('\n\n')}</pre>
+            <Typography.Paragraph type="secondary">执行示例结果（近30天窗口）：</Typography.Paragraph>
+            <pre style={{ background: '#f6f8fa', padding: 12, borderRadius: 8 }}>{JSON.stringify(sqlPreview.sample, null, 2)}</pre>
+          </>
+        )}
+      </Drawer>
     </div>
   );
 }
