@@ -1,0 +1,3 @@
+# 独立 workspace 根（避免被上层目录的 workspace 捕获）
+onlyBuiltDependencies:
+  - better-sqlite3
